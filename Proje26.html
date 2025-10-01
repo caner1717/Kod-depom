@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Van'ın Tarihi Medeniyetleri</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    #map {
+      height: 90vh;
+      transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+    }
+    #timeline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: linear-gradient(to right, #eceff1, #f5f5f5);
+      border-top: 2px solid #ccc;
+    }
+    .period {
+      padding: 10px 16px;
+      background: #dcdcdc;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.4s, transform 0.4s, box-shadow 0.4s;
+    }
+    .period:hover {
+      background: #b0bec5;
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    .active {
+      background: #455a64;
+      color: white;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="timeline">
+  <div class="period active" data-period="kalkolitik">🪨 Kalkolitik</div>
+  <div class="period" data-period="urartu">🏛️ Urartu</div>
+  <div class="period" data-period="pers">⚔️ Pers & Helenistik</div>
+  <div class="period" data-period="bizans">⛪ Bizans & Ermeni</div>
+  <div class="period" data-period="selcuklu">🕌 Selçuklu</div>
+  <div class="period" data-period="osmanli">🕋 Osmanlı</div>
+  <div class="period" data-period="cumhuriyet">🇹🇷 Cumhuriyet</div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([38.5, 43.3], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+  const markers = {
+    kalkolitik: [
+      L.marker([38.45, 43.35]).bindPopup(`<h3>Tilkitepe Höyüğü</h3><p>M.Ö. 4000 civarı yerleşim izleri.</p>`),
+      L.marker([38.47, 43.37]).bindPopup(`<h3>Ernis Mezarlığı</h3><p>Erken Tunç Çağı buluntuları.</p>`)
+    ],
+    urartu: [
+      L.marker([38.4946, 43.3832]).bindPopup(`<h3>Van Kalesi</h3><p>Urartu başkenti Tuspa.</p>`),
+      L.marker([38.507, 43.384]).bindPopup(`<h3>Çavuştepe Kalesi</h3><p>M.Ö. 8. yy Urartu yapısı.</p>`),
+      L.marker([38.52, 43.41]).bindPopup(`<h3>Ayanis Kalesi</h3><p>Kral Rusa tarafından yaptırıldı.</p>`)
+    ],
+    pers: [
+      L.marker([38.48, 43.36]).bindPopup(`<h3>Toprakkale</h3><p>Pers egemenliği döneminde kullanılmış.</p>`),
+      L.marker([38.46, 43.38]).bindPopup(`<h3>Halde Antik Yerleşimi</h3><p>Pers ve Helenistik izler.</p>`)
+    ],
+    bizans: [
+      L.marker([38.33, 43.05]).bindPopup(`<h3>Akdamar Kilisesi</h3><p>Ermeni Krallığı döneminden.</p>`),
+      L.marker([38.49, 43.39]).bindPopup(`<h3>Varagavank Manastırı</h3><p>Bizans sonrası Ermeni yapısı.</p>`),
+      L.marker([38.51, 43.4]).bindPopup(`<h3>Lim Manastırı</h3><p>Ortaçağ dini merkezi.</p>`)
+    ],
+    selcuklu: [
+      L.marker([38.501, 43.4]).bindPopup(`<h3>Malazgirt Etkisi</h3><p>1071 sonrası Türk egemenliği.</p>`),
+      L.marker([38.52, 43.42]).bindPopup(`<h3>Selçuklu Mezarlığı</h3><p>Van çevresinde mezar taşları.</p>`),
+      L.marker([38.49, 43.39]).bindPopup(`<h3>Horhor Medresesi</h3><p>Selçuklu eğitim yapısı.</p>`)
+    ],
+    osmanli: [
+      L.marker([38.495, 43.39]).bindPopup(`<h3>Hüsrev Paşa Camii</h3><p>1548 Osmanlı yapısı.</p>`),
+      L.marker([38.498, 43.388]).bindPopup(`<h3>Eski Van Şehri</h3><p>Osmanlı idari merkezi.</p>`),
+      L.marker([38.505, 43.385]).bindPopup(`<h3>Van Saat Kulesi</h3><p>Son dönem Osmanlı eseri.</p>`)
+    ],
+    cumhuriyet: [
+      L.marker([38.495, 43.37]).bindPopup(`<h3>100. Yıl Üniversitesi</h3><p>1982’de kurulan bölgenin en büyük eğitim kurumu.</p>`),
+      L.marker([38.49, 43.36]).bindPopup(`<h3>Van Müzesi</h3><p>Urartu ve Cumhuriyet dönemi eserleri sergileniyor.</p>`),
+      L.marker([38.51, 43.38]).bindPopup(`<h3>Van Ferit Melen Havalimanı</h3><p>Modern ulaşımın simgesi.</p>`)
+    ]
+  };
+
+  let currentMarkers = [];
+
+  function showPeriod(period) {
+    const mapEl = document.getElementById('map');
+    mapEl.style.opacity = 0.2;
+    mapEl.style.transform = 'scale(0.98)';
+
+    setTimeout(() => {
+      currentMarkers.forEach(m => map.removeLayer(m));
+      currentMarkers = markers[period] || [];
+
+      currentMarkers.forEach((m, i) => {
+        setTimeout(() => m.addTo(map), i * 200);
+      });
+
+      mapEl.style.opacity = 1;
+      mapEl.style.transform = 'scale(1)';
+    }, 400);
+
+    document.querySelectorAll('.period').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.period[data-period="${period}"]`).classList.add('active');
+  }
+
+  document.querySelectorAll('.period').forEach(btn => {
+    btn.addEventListener('click', () => {
+      showPeriod(btn.dataset.period);
+    });
+  });
+
+  showPeriod('kalkolitik'); // Başlangıçta ilk dönem
+</script>
+
+</body>
+</html>
